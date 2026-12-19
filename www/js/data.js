@@ -151,6 +151,7 @@
       if (o == null || h == null || l == null || c == null) continue;
       let t = ts[i] + IST;
       if (daily) t = Math.floor(t / 86400) * 86400; // one bar per calendar day
+      else if (t % 86400 >= 15 * 3600 + 30 * 60) continue; // Yahoo adds a one-tick 15:30 closing bar
       const bar = { time: t, open: o, high: h, low: l, close: c, volume: q.volume[i] || 0 };
       if (out.length && out[out.length - 1].time >= t) { out[out.length - 1] = bar; continue; }
       out.push(bar);

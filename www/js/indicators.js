@@ -41,7 +41,7 @@
     { id: "boll", name: "Bollinger Bands", pane: "main", params: { length: 20, mult: 2 },
       calc: (b, p) => { const c = b.map((x) => x.close), m = sma(c, p.length), s = stdev(c, p.length); return [{ name: "BB mid", color: C.grey, data: series(b, m) }, { name: "BB up", color: C.blue, data: series(b, m.map((v, i) => (v == null ? N : v + p.mult * s[i]))) }, { name: "BB low", color: C.blue, data: series(b, m.map((v, i) => (v == null ? N : v - p.mult * s[i]))) }]; } },
     { id: "vwap", name: "VWAP (intraday)", pane: "main", params: {},
-      calc: (b) => { if (!isIntraday(b)) return []; let d = -1, pv = 0, v = 0; const o = b.map((x) => { if (dayOf(x.time) !== d) { d = dayOf(x.time); pv = 0; v = 0; } const tp = (x.high + x.low + x.close) / 3; pv += tp * x.volume; v += x.volume; return v ? pv / v : tp; }); return [{ name: "VWAP", color: C.orange, width: 2, data: series(b, o) }]; } },
+      calc: (b) => { if (!isIntraday(b) || !b.some((x) => x.volume > 0)) return []; /* indices carry no volume */ let d = -1, pv = 0, v = 0; const o = b.map((x) => { if (dayOf(x.time) !== d) { d = dayOf(x.time); pv = 0; v = 0; } const tp = (x.high + x.low + x.close) / 3; pv += tp * x.volume; v += x.volume; return v ? pv / v : tp; }); return [{ name: "VWAP", color: C.orange, width: 2, data: series(b, o) }]; } },
     { id: "st", name: "SuperTrend", pane: "main", params: { period: 10, mult: 3 },
       calc: (b, p) => {
         const atr = rma(trueRange(b), p.period), up = [], dn = [];

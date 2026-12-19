@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>SRK Charts — Indian market charting</title>
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="dark">
+  <header id="top">
+    <button class="icon only-mobile" id="btnWl" title="Watchlist">☰</button>
+    <div class="brand"><img src="icons/icon-192.png" alt="" /><span>SRK <b>Charts</b></span></div>
+    <button class="sym" id="btnSym" title="Search symbol (Ctrl+K)">🔍 <span id="symTxt">NIFTY 50</span></button>
+    <div class="scroller" id="toolbar">
+      <div class="chips" id="ivChips"></div>
+      <select id="ivSel" class="only-mobile" title="Interval"></select>
+      <select id="rangeSel" title="Range"><option value="">Range</option><option>1D</option><option>5D</option><option>1M</option><option>3M</option><option>6M</option><option>YTD</option><option>1Y</option><option>5Y</option><option>All</option></select>
+      <select id="typeSel" title="Chart type"><option value="candles">Candles</option><option value="heikin">Heikin Ashi</option><option value="bars">OHLC bars</option><option value="line">Line</option><option value="area">Area</option></select>
+      <button id="btnInd">📈 Indicators</button>
+      <div class="dd">
+        <button id="btnDraw">✏️ Draw</button>
+        <div class="menu" id="drawMenu">
+          <button data-tool="trend">／ Trend line</button>
+          <button data-tool="hline">― Horizontal line</button>
+          <button data-tool="fib">𝌆 Fibonacci retracement</button>
+          <button data-tool="long">▲ Long position (risk-reward)</button>
+          <button data-tool="short">▼ Short position (risk-reward)</button>
+          <button data-tool="text">T Text note</button>
+          <hr /><button data-act="undo">↶ Undo last drawing</button><button data-act="clear">🗑 Clear drawings on this symbol</button>
+        </div>
+      </div>
+      <div class="dd">
+        <button id="btnLayout">▦ Layout</button>
+        <div class="menu" id="layoutMenu"></div>
+      </div>
+      <button id="btnReplay">⏪ Replay</button>
+      <button id="btnAlert">🔔 Alert</button>
+      <button id="btnShot" title="Snapshot (PNG)">📷</button>
+      <button id="btnSettings" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <div id="status" hidden><span id="statusTxt"></span><button id="statusCancel">Cancel</button></div>
+
+  <main>
+    <section id="grid"></section>
+    <aside id="side">
+      <div class="tabs"><button class="on" data-tab="wl">Watchlist</button><button data-tab="al">Alerts <span id="alCount"></span></button><button class="icon only-mobile" id="sideClose">✕</button></div>
+      <div id="tab-wl" class="tab">
+        <div class="wlbar">
+          <select id="wlSel"></select>
+          <button class="icon" id="wlAdd" title="Add symbol">＋</button>
+          <div class="dd right"><button class="icon" id="wlMore">⋯</button>
+            <div class="menu" id="wlMenu"><button data-wl="new">New watchlist</button><button data-wl="rename">Rename</button><button data-wl="delete">Delete this watchlist</button><hr /><button data-wl="sort">Sort by % change</button><button data-wl="sortname">Sort by name</button></div>
+          </div>
+        </div>
+        <div class="wlhead"><span>Symbol</span><span>LTP</span><span>Chg %</span></div>
+        <div id="wlList"></div>
+      </div>
+      <div id="tab-al" class="tab" hidden>
+        <button class="wide" id="alNew">＋ New price alert</button>
+        <div id="alList"></div>
+        <p class="note" id="alNote"></p>
+      </div>
+    </aside>
+  </main>
+  <footer id="foot"><span id="srcInfo"></span><span class="mkt" id="mkt" hidden></span><span>Analysis only — not investment advice · SRK Charts by Dr. M. Rajkumar · ShazVerse Technologies</span></footer>
+
+  <!-- dialogs -->
+  <div class="modal" id="mSearch" hidden><div class="box">
+    <div class="mh"><input id="q" placeholder="Search NSE / BSE stocks and indices…" autocomplete="off" /><button class="icon" data-close>✕</button></div>
+    <div class="seg" id="exSeg"><button class="on" data-ex="">All</button><button data-ex="NSE">NSE</button><button data-ex="BSE">BSE</button><button data-ex="IDX">Indices</button></div>
+    <div id="results" class="list"></div>
+  </div></div>
+
+  <div class="modal" id="mInd" hidden><div class="box">
+    <div class="mh"><h3>Indicators</h3><button class="icon" data-close>✕</button></div>
+    <div id="indList" class="list"></div>
+  </div></div>
+
+  <div class="modal" id="mAlert" hidden><div class="box small">
+    <div class="mh"><h3>Price alert</h3><button class="icon" data-close>✕</button></div>
+    <div class="form">
+      <label>Symbol <input id="alSym" readonly /></label>
+      <label>When price goes <select id="alCond"><option value="above">at or above</option><option value="below">at or below</option></select></label>
+      <label>Price (₹) <input id="alPrice" type="number" step="0.05" inputmode="decimal" /></label>
+      <label>Note (optional) <input id="alNoteIn" maxlength="80" /></label>
+      <button class="primary" id="alSave">Create alert</button>
+    </div>
+  </div></div>
+
+  <div class="modal" id="mSettings" hidden><div class="box">
+    <div class="mh"><h3>Settings</h3><button class="icon" data-close>✕</button></div>
+    <div class="form">
+      <h4>Market data</h4>
+      <p class="note" id="srcState"></p>
+      <label class="row"><input type="checkbox" id="setPrefer" /> Use Angel One live data when connected</label>
+      <label>Angel One SmartAPI key <input id="setKey" autocomplete="off" placeholder="from smartapi.angelone.in" /></label>
+      <label>Client code <input id="setClient" autocomplete="off" /></label>
+      <div id="angelLogin">
+        <label>PIN <input id="setPin" type="password" inputmode="numeric" autocomplete="off" /></label>
+        <label>TOTP (6 digits from your authenticator app) <input id="setTotp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
+        <button class="primary" id="setConnect">Connect Angel One</button>
+      </div>
+      <button id="setLogout">Disconnect Angel One</button>
+      <p class="note">Your key and client code stay on this device. The PIN is used once to log in and is not saved. Sessions end at midnight.</p>
+      <h4>Charts</h4>
+      <label class="row"><input type="checkbox" id="setSyncSym" /> Same symbol in every chart pane</label>
+      <label class="row"><input type="checkbox" id="setSyncIv" /> Same interval in every chart pane</label>
+      <label class="row"><input type="checkbox" id="setSyncX" /> Link crosshair across panes</label>
+      <label>Risk per trade for position tool (₹) <input id="setRisk" type="number" min="1" /></label>
+      <label>Theme <select id="setTheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+      <label>Text size <select id="setFont"><option value="14">Normal</option><option value="16">Large</option><option value="18">Extra large</option></select></label>
+      <button id="setNotify">Allow notifications for alerts</button>
+      <h4>About</h4>
+      <p class="note">SRK Charts v1.0 — charting for NSE &amp; BSE by Dr. M. Rajkumar, ShazVerse Technologies. Inspired by OpenBar (MIT). Charts by TradingView Lightweight Charts™ (Apache-2.0). Yahoo Finance data can be delayed. For analysis and study only; this app does not place orders or give investment advice.</p>
+      <p class="note">Shortcuts: Ctrl+K search · 1–8 intervals · R replay · A alert · Esc close</p>
+    </div>
+  </div></div>
+
+  <div id="toasts"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/indicators.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

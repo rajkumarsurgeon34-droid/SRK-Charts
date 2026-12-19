@@ -1,0 +1,45 @@
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['www/**', 'electron/**', '.github/workflows/build-windows.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build installer
+        shell: bash
+        run: |
+          cp -r www electron/www
+          cd electron
+          npm install
+          npx electron-builder --win nsis portable --x64 --publish never
+          ls dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SRK-Charts-Windows
+          path: |
+            electron/dist/SRK-Charts-Setup.exe
+            electron/dist/SRK-Charts-Portable.exe
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: SRK Charts (Windows 11)
+          body: |
+            SRK-Charts-Setup.exe — installs with a desktop shortcut.
+            SRK-Charts-Portable.exe — runs without installing.
+            Windows may show "Windows protected your PC" because the app isn't code-signed: click More info → Run anyway.
+          files: |
+            electron/dist/SRK-Charts-Setup.exe
+            electron/dist/SRK-Charts-Portable.exe
+          make_latest: false

@@ -1,0 +1,20 @@
+{
+  "name": "srk-charts",
+  "productName": "SRK Charts",
+  "version": "1.0.0",
+  "description": "SRK Charts — TradingView-style charts for NSE & BSE (Dr. M. Rajkumar · ShazVerse Technologies)",
+  "author": "Dr. M. Rajkumar",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis portable --publish never" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.shazverse.srkcharts",
+    "productName": "SRK Charts",
+    "files": ["main.js", "preload.js", "icon.png", "www/**/*"],
+    "win": { "icon": "icon.png", "artifactName": "SRK-Charts-${arch}-${target}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "SRK Charts", "artifactName": "SRK-Charts-Setup.${ext}" },
+    "portable": { "artifactName": "SRK-Charts-Portable.${ext}" },
+    "publish": null
+  },
+  "repository": { "type": "git", "url": "https://github.com/rajkumarsurgeon34-droid/SRK-Charts" }
+}
